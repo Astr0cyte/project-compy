@@ -1,7 +1,8 @@
 // a command line program that accepts a path to a C source file as its only argument.
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/wait.h>
 
 char* genFileName(const char *passedFilename, char select) {
     char *container = passedFilename; 
@@ -54,7 +55,7 @@ int runPreProcessor(const char *passedInFilename, const char *passedOutFilename)
     }
 
     int total_len = snprintf(NULL, 0, "gcc -E -P %s -o %s", passedInFilename, passedOutFilename); // calculating overall length for the buffer.
-    char command[total_len + 1]; // add room for null byte.
+    char command[total_len + 1];
 
     snprintf(command, sizeof(command), "gcc -E -P %s -o %s", passedInFilename, passedOutFilename);
 
@@ -75,24 +76,38 @@ int main(int argc, char *argv[]) {
     const char *filename = argv[1];  // Not an ordinary char. This is a char pointer!
     const char *firstflag = argv[2]; 
 
-    // Handle building all filenames from outset
+    // Building filenames: case 1 = preprocessed, 2 = assembly, 3 = executable.
     const char *preprocessedFilename = genFileName(filename, 1); // The function first needs the address, then dereferences ONCE IT HAS IT.
     const char *assemblyFilename = genFileName(filename, 2);
     const char *executableFilename = genFileName(filename, 3); 
 
     int returnCode = runPreProcessor(filename, preprocessedFilename); // returns exit codes for main to use.
-    // TODO: add reaction to returned result.
+    // TODO: add reaction to returned result: 
+        // check the exit status of the preprocessor process, then open the generated intermediate file as a byte stream for your lexer.
+    if(returnCode != 0) {
+        perror("system() failed to execute.");
+        return 1;
+    } 
 
-    // handle compilation steps
-    if(strcmp(*firstflag, "--lex") == 0) {
-        // handle --lex
-    } else if (strcmp(*firstflag, "--parse") == 0){
-        // handle --parse
-    } else if (strcmp(*firstflag, "--codegen") == 0) {
-        // handle --codegen
-    } else {
-
+    FILE *file = fopen(preprocessedFilename, "rb");
+    if (!file) {
+        perror("Could not open preprocessed file");
+        return NULL;
     }
+
+    
+
+    // handle lexing
+    // if --lex is the flag, exit early.
+
+    // handle parsing
+    // if --parse is the flag, exit early.
+
+    // handle codegen
+    // if --codegen is the flag, exit early.
+
+    // pass off to code emission.
+
 }
 
 
