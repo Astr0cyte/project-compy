@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/wait.h>
+#include "lexer.h"
 
 char* genFileName(const char *passedFilename, char select) {
     char *container = passedFilename; 
@@ -92,10 +92,16 @@ int main(int argc, char *argv[]) {
     FILE *file = fopen(preprocessedFilename, "rb");
     if (!file) {
         perror("Could not open preprocessed file");
-        return NULL;
+        return 1;
     }
 
+    int lexResult = lex(file);
+    fclose(file);
 
+    if (lexResult != 0) {
+        fprintf(stderr, "Lexing failed\n");
+        return 1;
+    }
 
     // handle lexing
     // if --lex is the flag, exit early.
