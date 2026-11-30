@@ -17,9 +17,9 @@ char* genFileName(const char *passedFilename, char select) {
             memcpy(processedFilename, passedFilename, characters);
 
             // Add preprocessed file extension & null byte.
-            processedFilename[characters + 1] = '.';
-            processedFilename[characters + 2] = 'i';
-            processedFilename[characters + 3] = '\0';
+            processedFilename[characters] = '.';
+            processedFilename[characters + 1] = 'i';
+            processedFilename[characters + 2] = '\0';
 
             return processedFilename;
         }
@@ -29,9 +29,9 @@ char* genFileName(const char *passedFilename, char select) {
             memcpy(processedFilename, passedFilename, characters);
 
             // Add assembly file extension & null byte.
-            processedFilename[characters + 1] = '.'; // Needs to be added to HIGHER memory, so '+' is required.
-            processedFilename[characters + 2] = 's';
-            processedFilename[characters + 3] = '\0';
+            processedFilename[characters] = '.'; // Needs to be added to HIGHER memory, so '+' is required.
+            processedFilename[characters + 1] = 's';
+            processedFilename[characters + 2] = '\0';
 
             return processedFilename;
         }
@@ -41,7 +41,7 @@ char* genFileName(const char *passedFilename, char select) {
             memcpy(processedFilename, passedFilename, characters);
 
             // Add null byte.
-            processedFilename[characters + 1] = '\0';
+            processedFilename[characters] = '\0';
 
             return processedFilename;
         }
@@ -95,7 +95,7 @@ int main(int argc, char *argv[]) {
         return NULL;
     }
 
-    
+
 
     // handle lexing
     // if --lex is the flag, exit early.
