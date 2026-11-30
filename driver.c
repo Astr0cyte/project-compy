@@ -5,9 +5,8 @@
 #include "lexer.h"
 
 char* genFileName(const char *passedFilename, char select) {
-    char *container = passedFilename; 
 
-    char *dot = strrchr(passedFilename, '.'); 
+    const char *dot = strrchr(passedFilename, '.'); 
     size_t characters = dot - passedFilename; 
 
     switch(select) {
