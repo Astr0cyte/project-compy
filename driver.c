@@ -95,6 +95,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    // handle lexing
     int lexResult = lex(file);
     fclose(file);
 
@@ -103,8 +104,10 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // handle lexing
     // if --lex is the flag, exit early.
+    if (firstflag != NULL && strcmp(firstflag, "--lex") == 0) {
+        return 0;
+    }
 
     // handle parsing
     // if --parse is the flag, exit early.
