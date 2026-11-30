@@ -3,53 +3,49 @@
 #include <string.h>
 #include <stdlib.h>
 
-char* genPpName(char *passedFilename) {
-    char *container = passedFilename; // container now points the address of first char of filename.
+char* genFileName(const char *passedFilename, char select) {
+    char *container = passedFilename; 
 
-    char *dot = strrchr(passedFilename, '.'); // points to the address of the LAST INSTANCE OF a dot (last instance = defined strrchr behaviour).
-    size_t characters = dot - passedFilename; // 'dot' is at a higher address (thus a bigger number). Size_t was recommended by Claude as it is standard practice.
+    char *dot = strrchr(passedFilename, '.'); 
+    size_t characters = dot - passedFilename; 
 
-    char *processedFilename = (char *) malloc(characters + 3);
-    memcpy(processedFilename, passedFilename, characters);
+    switch(select) {
 
-    // Add preprocessed file extension & null byte.
-    processedFilename[characters - 2] = '.';
-    processedFilename[characters - 1] = 'i';
-    processedFilename[characters] = '\0';
+        case 1: { // preprocessed file name
+            char *processedFilename = (char *) malloc(characters + 3);
+            memcpy(processedFilename, passedFilename, characters);
 
-    return processedFilename;
-}
+            // Add preprocessed file extension & null byte.
+            processedFilename[characters + 1] = '.';
+            processedFilename[characters + 2] = 'i';
+            processedFilename[characters + 3] = '\0';
 
-char* genAsmName(char *passedFilename) {
-    char *container = passedFilename; // container now points the address of first char of filename.
+            return processedFilename;
+        }
 
-    char *dot = strrchr(passedFilename, '.'); // points to the address of the LAST INSTANCE OF a dot (last instance = defined strrchr behaviour).
-    size_t characters = dot - passedFilename; // 'dot' is at a higher address (thus a bigger number). Size_t was recommended by Claude as it is standard practice.
+        case 2: { // assembly file name
+            char *processedFilename = (char *) malloc(characters + 3);
+            memcpy(processedFilename, passedFilename, characters);
 
-    char *processedFilename = (char *) malloc(characters + 3);
-    memcpy(processedFilename, passedFilename, characters);
+            // Add assembly file extension & null byte.
+            processedFilename[characters + 1] = '.'; // Needs to be added to HIGHER memory, so '+' is required.
+            processedFilename[characters + 2] = 's';
+            processedFilename[characters + 3] = '\0';
 
-    // Add assembly file extension & null byte.
-    processedFilename[characters - 2] = '.';
-    processedFilename[characters - 1] = 's';
-    processedFilename[characters] = '\0';
+            return processedFilename;
+        }
 
-    return processedFilename;
-}
+        case 3: { // executable file name
+            char *processedFilename = (char *) malloc(characters + 1);
+            memcpy(processedFilename, passedFilename, characters);
 
-char* genExecName(char *passedFilename) {
-    char *container = passedFilename; // container now points the address of first char of filename.
+            // Add null byte.
+            processedFilename[characters + 1] = '\0';
 
-    char *dot = strrchr(passedFilename, '.'); // points to the address of the LAST INSTANCE OF a dot (last instance = defined strrchr behaviour).
-    size_t characters = dot - passedFilename; // 'dot' is at a higher address (thus a bigger number). Size_t was recommended by Claude as it is standard practice.
+            return processedFilename;
+        }
 
-    char *processedFilename = (char *) malloc(characters + 1);
-    memcpy(processedFilename, passedFilename, characters);
-
-    // Add null byte.
-    processedFilename[characters] = '\0';
-
-    return processedFilename;
+    }
 }
 
 int runPreProcessor(char *passedInFilename, char *passedOutFilename) {
@@ -79,9 +75,9 @@ int main(int argc, char *argv[]) {
     const char *firstflag = argv[2]; 
 
     // Handle building all filenames from outset
-    const char *preprocessedFilename = genPpName(filename); // The function first needs the address, then dereferences ONCE IT HAS IT.
-    const char *assemblyFilename = genAsmName(filename);
-    const char *executableFilename = genExecName(filename); 
+    const char *preprocessedFilename = genFileName(filename, 1); // The function first needs the address, then dereferences ONCE IT HAS IT.
+    const char *assemblyFilename = genFileName(filename, 2);
+    const char *executableFilename = genFileName(filename, 3); 
 
     int returnCode = runPreProcessor(filename, preprocessedFilename); // returns exit codes for main to use.
     // TODO: add reaction to returned result.
