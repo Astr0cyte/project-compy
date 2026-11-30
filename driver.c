@@ -48,14 +48,15 @@ char* genFileName(const char *passedFilename, char select) {
     }
 }
 
-int runPreProcessor(char *passedInFilename, char *passedOutFilename) {
+int runPreProcessor(const char *passedInFilename, const char *passedOutFilename) {
     if(!passedInFilename || !passedOutFilename) {
-        return NULL;
+        return -1;
     }
 
-    size_t total_len = strlen(passedInFilename) + strlen(passedOutFilename) + 1;
-    char command[total_len];
-    snprintf(command, sizeof(command), "gcc -E -P %s -o %s\0", passedInFilename, passedOutFilename);
+    int total_len = snprintf(NULL, 0, "gcc -E -P %s -o %s", passedInFilename, passedOutFilename); // calculating overall length for the buffer.
+    char command[total_len + 1]; // add room for null byte.
+
+    snprintf(command, sizeof(command), "gcc -E -P %s -o %s", passedInFilename, passedOutFilename);
 
     return system(command);
 }
