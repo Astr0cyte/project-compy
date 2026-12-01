@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lexer.h"
+#include "parser.h"
+#include "codegen.h"
 
 char* genFileName(const char *passedFilename, char select) {
 
@@ -44,7 +46,6 @@ char* genFileName(const char *passedFilename, char select) {
 
             return processedFilename;
         }
-
     }
 }
 
@@ -97,25 +98,38 @@ int main(int argc, char *argv[]) {
     // handle lexing
     int lexResult = lex(file);
     fclose(file);
-
     if (lexResult != 0) {
         fprintf(stderr, "Lexing failed\n");
         return 1;
     }
-
     // if --lex is the flag, exit early.
     if (firstflag != NULL && strcmp(firstflag, "--lex") == 0) {
         return 0;
     }
 
     // handle parsing
+    int parseResult = parse(file);
+    if(parseResult != 0) {
+        fprintf(stderr, "Parsing failed\n");
+        return 1;
+    }
     // if --parse is the flag, exit early.
+    if (firstflag != NULL && strcmp(firstflag, "--parse") == 0) {
+        return 0;
+    }
 
     // handle codegen
+    int codegenResult = cgen(file);
+    if(codegenResult != 0) {
+        fprintf(stderr, "Codegen failed\n");
+        return 1; 
+    }
     // if --codegen is the flag, exit early.
-
-    // pass off to code emission.
-
+    if (firstflag != NULL && strcmp(firstflag, "--codegen") == 0) {
+        return 0;
+    }
+    return 1;
+    // pass off to code emission -> assembling -> linking -> cleanup!
 }
 
 
