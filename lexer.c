@@ -98,12 +98,15 @@ int lex(FILE *input) {
                     memcpy(tokenBuffer[idx].lexeme, container, charCount); // copy constant over to payload.
                     idx++;
                     charCount = 0;
-                } else { // can only be an identifier now
+                } else if (isascii(container[0])){ 
                     tokenBuffer[idx].type = TOK_IDENTIFIER;
                     malloc(charCount * sizeof(char));
                     memcpy(tokenBuffer[idx].lexeme, container, charCount);
                     idx++;
                     charCount = 0;
+                } else {
+                    printf("Invalid characters detected. Characters must be in ASCII format.\n");
+                    return 1;
                 }
             }
         } // end outer if/else chain
