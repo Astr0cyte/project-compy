@@ -3,6 +3,7 @@
 
 #include "lexer.h"
 #define BUFFER_SIZE 100
+#define CONTAINER 30
 
 typedef enum {
     TOK_INT_KEYWORD,
@@ -13,8 +14,8 @@ typedef enum {
     TOK_OPEN_BRACE,
     TOK_CLOSE_BRACE,
     TOK_SEMICOLON,
-    TOK_IDENTIFIER,
-    TOK_CONSTANT
+    TOK_CONSTANT,
+    TOK_IDENTIFIER
 }TokenType;
 
 typedef struct {
@@ -28,22 +29,84 @@ int lex(FILE *input) {
    
     int ch;
     int idx = 0;
-    Token tk[BUFFER_SIZE];
+    Token tokenBuffer[BUFFER_SIZE];
+    char container[CONTAINER]; // this can be a char because it is used in a safe place after 'EOF' is checked.
 
     while ((ch = fgetc(input)) != EOF) {
-        //If input starts with whitespace, trim it.
-        // Else: handle stuff. How? "Finding longest match".
-
-        // No match? error.
-        // Match: convert matching substring into a token!
-        // Remove that matching substring from the start of input. (remove from file?)
-
         if(ch == ' ') {
-            continue; // What does it mean to "trim" whitespace? I have interpreted it as "skip over" that character.
+            idx++;
+            continue; // Logically, this may only be accessed for 'input' that STARTS with whitespace (see inner while loop search below)
         } else {
-            // handle cases.
-        }
-    }
+            if(ch == '(') {
+                tokenBuffer[idx].type = TOK_OPEN_PARENTH;
+                idx++;
+                continue;
 
+            } else if (ch == ')') {
+                tokenBuffer[idx].type = TOK_CLOSE_PARENTH;
+                idx++;
+                continue;
+
+            } else if (ch == '{') {
+                tokenBuffer[idx].type = TOK_OPEN_BRACE;
+                idx++;
+                continue;
+
+            } else if (ch == '}') {
+                tokenBuffer[idx].type = TOK_CLOSE_BRACE;
+                idx++;
+                continue;
+
+            } else if (ch == ';') {
+                tokenBuffer[idx].type = TOK_SEMICOLON;
+                idx++;
+                continue;
+
+            } else { 
+                int charCount = 0;
+                container[charCount] = ch;
+                charCount++;
+
+                // search for keyword, identifiers.
+                while(ch = fgetc(input) != ' ') {
+                    container[charCount] = ch;
+                    charCount++;
+                }
+
+                container[charCount] = '\0'; // assuming that the last valid char is at charCount - 1.
+                charCount++;
+
+                if(strcmp(container, "int") == 0) {
+                    tokenBuffer[idx].type = TOK_INT_KEYWORD;
+                    idx++;
+                    charCount = 0;
+                    // no need to reset array - adding '\0' will always happen at the end of the string I am examining which means nothing gets read past \0 and it is dead memory that gets cleaned up at function return.
+                    continue;
+                } else if (strcmp(container, "void") == 0) {
+                    tokenBuffer[idx].type = TOK_VOID_KEYWORD;
+                    idx++;
+                    charCount = 0;
+                    continue;
+                } else if (strcmp(container, "return") == 0) {
+                    tokenBuffer[idx].type = TOK_RETURN_KEYWORD;
+                    idx++;
+                    charCount = 0;
+                    continue;
+                } else if(container[0] == '0' || '1' || '2' || '3' || '4' || '5' || '6' || '7' || '8' || '9') {
+                    tokenBuffer[idx].type = TOK_CONSTANT; 
+                    malloc(charCount * sizeof(char)); // reserving space for lexeme pointer.
+                    memcpy(tokenBuffer[idx].lexeme, container, charCount); // copy constant over to payload.
+                    idx++;
+                    charCount = 0;
+                } else { // can only be an identifier now
+                    tokenBuffer[idx].type = TOK_IDENTIFIER;
+                    malloc(charCount * sizeof(char));
+                    memcpy(tokenBuffer[idx].lexeme, container, charCount);
+                    idx++;
+                    charCount = 0;
+                }
+            }
+        } // end outer if/else chain
+    } // end outer while loop
     return 0;
 }
