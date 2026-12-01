@@ -128,7 +128,7 @@ int main(int argc, char *argv[]) {
     if (firstflag != NULL && strcmp(firstflag, "--codegen") == 0) {
         return 0;
     }
-    return 1;
+    return 0;
     // pass off to code emission -> assembling -> linking -> cleanup!
 }
 
