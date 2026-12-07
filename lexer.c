@@ -43,26 +43,31 @@ int lex(FILE *input) {
         } else {
             if(ch == '(') {
                 tokenBuffer[idx].type = TOK_OPEN_PARENTH;
+                fprintf(stderr, "%d, OP \n", ch);
                 idx++;
                 continue;
 
             } else if (ch == ')') {
                 tokenBuffer[idx].type = TOK_CLOSE_PARENTH;
+                fprintf(stderr, "%d, CP \n", ch);
                 idx++;
                 continue;
 
             } else if (ch == '{') {
                 tokenBuffer[idx].type = TOK_OPEN_BRACE;
+                fprintf(stderr, "%d, OB \n", ch);
                 idx++;
                 continue;
 
             } else if (ch == '}') {
                 tokenBuffer[idx].type = TOK_CLOSE_BRACE;
+                fprintf(stderr, "%d, CB \n", ch);
                 idx++;
                 continue;
 
             } else if (ch == ';') {
                 tokenBuffer[idx].type = TOK_SEMICOLON;
+                fprintf(stderr, "%d, SC \n", ch);
                 idx++;
                 continue;
 
@@ -76,32 +81,37 @@ int lex(FILE *input) {
                     contLastByte++;
                 }
 
-                container[contLastByte] = '\0'; // assuming that the last valid char is at charCount - 1
+                container[contLastByte - 1] = '\0'; // assuming that the last valid char is at charCount - 1
 
                 if(strcmp(container, "int") == 0) {
                     tokenBuffer[idx].type = TOK_INT_KEYWORD;
+                    fprintf(stderr, "%s\n", container);
                     idx++;
                     contLastByte = 1;
                     // no need to reset array - adding '\0' will always happen at the end of the string I am examining which means nothing gets read past \0 and it is dead memory that gets cleaned up at function return.
                     continue;
                 } else if (strcmp(container, "void") == 0) {
                     tokenBuffer[idx].type = TOK_VOID_KEYWORD;
+                    fprintf(stderr, "%s\n", container);
                     idx++;
                     contLastByte = 1;
                     continue;
                 } else if (strcmp(container, "return") == 0) {
                     tokenBuffer[idx].type = TOK_RETURN_KEYWORD;
+                    fprintf(stderr, "%s\n", container);
                     idx++;
                     contLastByte = 1;
                     continue;
                 } else if(container[0] == '0' || '1' || '2' || '3' || '4' || '5' || '6' || '7' || '8' || '9') {
                     tokenBuffer[idx].type = TOK_CONSTANT; 
+                    fprintf(stderr, "%s\n", container);
                     tokenBuffer[idx].lexeme = malloc(contLastByte * sizeof(char)); // reserving space for lexeme pointer.
                     memcpy(tokenBuffer[idx].lexeme, container, contLastByte); // copy constant over to payload.
                     idx++;
                     contLastByte = 1;
                 } else if (isascii(container[0])){ 
                     tokenBuffer[idx].type = TOK_IDENTIFIER;
+                    fprintf(stderr, "%s\n", container);
                     tokenBuffer[idx].lexeme = malloc(contLastByte * sizeof(char));
                     memcpy(tokenBuffer[idx].lexeme, container, contLastByte);
                     idx++;
@@ -115,3 +125,4 @@ int lex(FILE *input) {
     } // end outer while loop
     return 0;
 }
+
