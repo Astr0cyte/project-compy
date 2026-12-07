@@ -1,9 +1,12 @@
 //IN: lexemes (c code; '.i')
 //OUT: tokens & success/failure error codes.
 
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
 #include "lexer.h"
-#define BUFFER_SIZE 100
-#define CONTAINER 30
+#define BUFFER_SIZE 1024 // Array is statically sized for now. Dynamic sizing will come later.
+#define CONTAINER 32
 
 typedef enum {
     TOK_INT_KEYWORD,
@@ -31,6 +34,7 @@ int lex(FILE *input) {
     int idx = 0;
     Token tokenBuffer[BUFFER_SIZE];
     char container[CONTAINER]; // this can be a char because it is used in a safe place after 'EOF' is checked.
+    int contLastByte = 1;
 
     while ((ch = fgetc(input)) != EOF) {
         if(ch == ' ') {
@@ -63,47 +67,45 @@ int lex(FILE *input) {
                 continue;
 
             } else { 
-                int charCount = 0;
-                container[charCount] = ch;
-                charCount++;
+                container[contLastByte - 1] = ch; // assign current character to last valid container slot
+                contLastByte++; // null byte location shifts up by 1
 
                 // search for keyword, identifiers.
-                while(ch = fgetc(input) != ' ') {
-                    container[charCount] = ch;
-                    charCount++;
+                while(ch = fgetc(input) != ' ') { 
+                    container[contLastByte - 1] = ch;
+                    contLastByte++;
                 }
 
-                container[charCount] = '\0'; // assuming that the last valid char is at charCount - 1.
-                charCount++;
+                container[contLastByte] = '\0'; // assuming that the last valid char is at charCount - 1
 
                 if(strcmp(container, "int") == 0) {
                     tokenBuffer[idx].type = TOK_INT_KEYWORD;
                     idx++;
-                    charCount = 0;
+                    contLastByte = 1;
                     // no need to reset array - adding '\0' will always happen at the end of the string I am examining which means nothing gets read past \0 and it is dead memory that gets cleaned up at function return.
                     continue;
                 } else if (strcmp(container, "void") == 0) {
                     tokenBuffer[idx].type = TOK_VOID_KEYWORD;
                     idx++;
-                    charCount = 0;
+                    contLastByte = 1;
                     continue;
                 } else if (strcmp(container, "return") == 0) {
                     tokenBuffer[idx].type = TOK_RETURN_KEYWORD;
                     idx++;
-                    charCount = 0;
+                    contLastByte = 1;
                     continue;
                 } else if(container[0] == '0' || '1' || '2' || '3' || '4' || '5' || '6' || '7' || '8' || '9') {
                     tokenBuffer[idx].type = TOK_CONSTANT; 
-                    malloc(charCount * sizeof(char)); // reserving space for lexeme pointer.
-                    memcpy(tokenBuffer[idx].lexeme, container, charCount); // copy constant over to payload.
+                    tokenBuffer[idx].lexeme = malloc(contLastByte * sizeof(char)); // reserving space for lexeme pointer.
+                    memcpy(tokenBuffer[idx].lexeme, container, contLastByte); // copy constant over to payload.
                     idx++;
-                    charCount = 0;
+                    contLastByte = 1;
                 } else if (isascii(container[0])){ 
                     tokenBuffer[idx].type = TOK_IDENTIFIER;
-                    malloc(charCount * sizeof(char));
-                    memcpy(tokenBuffer[idx].lexeme, container, charCount);
+                    tokenBuffer[idx].lexeme = malloc(contLastByte * sizeof(char));
+                    memcpy(tokenBuffer[idx].lexeme, container, contLastByte);
                     idx++;
-                    charCount = 0;
+                    contLastByte = 1;
                 } else {
                     printf("Invalid characters detected. Characters must be in ASCII format.\n");
                     return 1;
