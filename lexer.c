@@ -71,7 +71,7 @@ int lex(FILE *input) {
                 contLastByte++; // null byte location shifts up by 1
 
                 // search for keyword, identifiers.
-                while(ch = fgetc(input) != ' ') { 
+                while(((ch = fgetc(input)) != EOF) && (ch != ' ')) {  
                     container[contLastByte - 1] = ch;
                     contLastByte++;
                 }
