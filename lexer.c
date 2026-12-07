@@ -38,7 +38,7 @@ int lex(FILE *input) {
 
     while ((ch = fgetc(input)) != EOF) {
         
-        if(ch == ' ') {
+        if(isspace(ch)) {
             idx++;
 
         } else {
@@ -73,14 +73,14 @@ int lex(FILE *input) {
 
                 // search for keyword, identifiers.
                 while(((ch = fgetc(input)) != EOF) && 
-                        (ch != ' ') && 
+                        (!(isspace(ch))) && 
                         ((isalnum(ch)) || (ch == '_'))) {  
                     container[contLastByte - 1] = ch;
                     contLastByte++;
                 }
 
                 ungetc(ch, input); // to prevent consuming potential '(', ')' (etc) characters after reading them as not alphanumeric.
-                
+
                 container[contLastByte - 1] = '\0'; // assuming that the last valid char is at charCount - 1
 
                 if(strcmp(container, "int") == 0) {
