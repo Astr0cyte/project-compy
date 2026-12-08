@@ -1,5 +1,5 @@
 int main(void) { // test comment
-    return 50;
+    return 0@1;
 }
 
 

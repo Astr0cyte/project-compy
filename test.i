@@ -1,3 +1,3 @@
 int main(void) {
-    return 50;
+    return 0@1;
 }

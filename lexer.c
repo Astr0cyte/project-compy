@@ -68,13 +68,40 @@ int lex(FILE *input) {
                 idx++;
 
             } else { 
+
+                // At this point, 'ch' is either:
+                    // 1. An identifier/keyword
+                    // 2. A constant
+                    // 3. An invalid character
+
+                // Constant handling first
+                if(isdigit(ch)) {
+                    container[contLastByte - 1] = ch;
+                    contLastByte++;
+
+                    while(((ch = fgetc(input)) != EOF) &&
+                          (!(isspace(ch))) &&
+                          (isdigit(ch))) {
+                        container[contLastByte - 1] = ch;
+                        contLastByte++;
+                    }
+
+                    // Word boundary check.
+                    if(isalpha(ch) || (ch == '_')) {
+                        // INVALID.
+                    }
+
+                }
+
+
+                /*
                 container[contLastByte - 1] = ch; // assign current character to last valid container slot
                 contLastByte++; // null byte location shifts up by 1
 
                 // search for keyword, identifiers.
                 while(((ch = fgetc(input)) != EOF) && 
                         (!(isspace(ch))) && 
-                        ((isalnum(ch)) || (ch == '_'))) {  
+                        ((isalnum(ch)) || (ch == '_'))) {  // while the characters are alphanumeric or an underscore, keep reading them into conainer.
                     container[contLastByte - 1] = ch;
                     contLastByte++;
                 }
@@ -82,7 +109,7 @@ int lex(FILE *input) {
                 ungetc(ch, input); // to prevent consuming potential '(', ')' (etc) characters after reading them as not alphanumeric.
 
                 container[contLastByte - 1] = '\0'; // assuming that the last valid char is at charCount - 1
-
+                */
                 if(strcmp(container, "int") == 0) {
                     tokenBuffer[idx].type = TOK_INT_KEYWORD;
                     fprintf(stderr, "[%s, INT] \n", container);
