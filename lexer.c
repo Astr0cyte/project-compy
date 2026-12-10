@@ -33,8 +33,8 @@ int lex(FILE *input) {
     int ch;
     int idx = 0;
     Token tokenBuffer[BUFFER_SIZE];
-    char container[CONTAINER]; // this can be a char because it is used in a safe place after 'EOF' is checked.
-    int contLastByte = 1;
+    char lexemeContainer[CONTAINER]; // this can be a char because it is used in a safe place after 'EOF' is checked.
+    int lexemeSize = 0; // starts at size 1: contains '\0' to start with.
 
     while ((ch = fgetc(input)) != EOF) {
         
@@ -77,15 +77,15 @@ int lex(FILE *input) {
 
                 // Constant family
                 if(isdigit(ch)) { 
-                    container[contLastByte - 1] = ch;
-                    contLastByte++;
+                    lexemeContainer[lexemeSize] = ch;
+                    lexemeSize++;
 
                     while(((ch = fgetc(input)) != EOF) &&
                           (!(isspace(ch))) &&
                           (isdigit(ch))) {
 
-                        container[contLastByte - 1] = ch;
-                        contLastByte++;
+                        lexemeContainer[lexemeSize] = ch;
+                        lexemeSize++;
                     }
 
                     // Word boundary check - specifically checking for identifier/keyword family because that would imply an illegal expression.
@@ -95,15 +95,15 @@ int lex(FILE *input) {
                     }
 
                 } else if(isalnum(ch)) {
-                    container[contLastByte - 1] = ch;
-                    contLastByte++;
+                    lexemeContainer[lexemeSize] = ch;
+                    lexemeSize++;
 
                     while(((ch = fgetc(input)) != EOF) &&
                           (!(isspace(ch))) &&
                           (isalnum(ch))) { 
 
-                        container[contLastByte - 1] = ch;
-                        contLastByte++;
+                        lexemeContainer[lexemeSize] = ch;
+                        lexemeSize++;
                     }
 
                 } else { // Catch invalid character earlier.
@@ -112,42 +112,42 @@ int lex(FILE *input) {
                 }
 
                 ungetc(ch, input); // to prevent consuming potential next candidate character (such as semicolon).
-                container[contLastByte - 1] = '\0';
+                lexemeContainer[lexemeSize] = '\0'; // null byte is 
 
-                if(strcmp(container, "int") == 0) {
+                if(strcmp(lexemeContainer, "int") == 0) {
                     tokenBuffer[idx].type = TOK_INT_KEYWORD;
-                    fprintf(stderr, "[%s, INT] \n", container);
+                    fprintf(stderr, "[%s, INT] \n", lexemeContainer);
                     idx++;
-                    contLastByte = 1;
+                    lexemeSize = 0;
                     // no need to reset array - adding '\0' will always happen at the end of the string I am examining which means nothing gets read past \0 and it is dead memory that gets cleaned up at function return.
 
-                } else if (strcmp(container, "void") == 0) {
+                } else if (strcmp(lexemeContainer, "void") == 0) {
                     tokenBuffer[idx].type = TOK_VOID_KEYWORD;
-                    fprintf(stderr, "[%s, VOI] \n", container);
+                    fprintf(stderr, "[%s, VOI] \n", lexemeContainer);
                     idx++;
-                    contLastByte = 1;
+                    lexemeSize = 0;
 
-                } else if (strcmp(container, "return") == 0) {
+                } else if (strcmp(lexemeContainer, "return") == 0) {
                     tokenBuffer[idx].type = TOK_RETURN_KEYWORD;
-                    fprintf(stderr, "[%s, RET] \n", container);
+                    fprintf(stderr, "[%s, RET] \n", lexemeContainer);
                     idx++;
-                    contLastByte = 1;
+                    lexemeSize = 0;
 
-                } else if(isdigit(container[0])) {
+                } else if(isdigit(lexemeContainer[0])) {
                     tokenBuffer[idx].type = TOK_CONSTANT; 
-                    fprintf(stderr, "[%s, CON] \n", container);
-                    tokenBuffer[idx].lexeme = malloc(contLastByte * sizeof(char)); // reserving space for lexeme pointer.
-                    memcpy(tokenBuffer[idx].lexeme, container, contLastByte); // copy constant over to payload.
+                    fprintf(stderr, "[%s, CON] \n", lexemeContainer);
+                    tokenBuffer[idx].lexeme = malloc(lexemeSize * sizeof(char)); // reserving space for lexeme pointer.
+                    memcpy(tokenBuffer[idx].lexeme, lexemeContainer, lexemeSize); // copy constant over to payload.
                     idx++;
-                    contLastByte = 1;
+                    lexemeSize = 0;
 
-                } else if(isascii(container[0])) { 
+                } else if(isascii(lexemeContainer[0])) { 
                     tokenBuffer[idx].type = TOK_IDENTIFIER;
-                    fprintf(stderr, "[%s, ID] \n", container);
-                    tokenBuffer[idx].lexeme = malloc(contLastByte * sizeof(char));
-                    memcpy(tokenBuffer[idx].lexeme, container, contLastByte);
+                    fprintf(stderr, "[%s, ID] \n", lexemeContainer);
+                    tokenBuffer[idx].lexeme = malloc(lexemeSize * sizeof(char));
+                    memcpy(tokenBuffer[idx].lexeme, lexemeContainer, lexemeSize);
                     idx++;
-                    contLastByte = 1;
+                    lexemeSize = 0;
                 } 
             }
         } // end outer if/else chain
