@@ -1,3 +1,4 @@
 int main(void) {
-    return 0@1;
+    int 1foo = 0;
+    return 1foo;
 }
