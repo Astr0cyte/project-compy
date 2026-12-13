@@ -6,7 +6,7 @@
 #include <ctype.h>
 #include "lexer.h"
 #define BUFFER_SIZE 1024 // Array is statically sized for now. Dynamic sizing will come later.
-#define CONTAINER 32
+#define CONTAINER_SIZE 32
 
 typedef enum {
     TOK_INT_KEYWORD,
@@ -33,7 +33,7 @@ int lex(FILE *input) {
     int ch;
     int idx = 0;
     Token tokenBuffer[BUFFER_SIZE];
-    char lexemeContainer[CONTAINER]; // this can be a char because it is used in a safe place after 'EOF' is checked.
+    char lexemeContainer[CONTAINER_SIZE]; // this can be a char because it is used in a safe place after 'EOF' is checked.
     int lexemeSize = 0; // starts at size 1: contains '\0' to start with.
 
     while ((ch = fgetc(input)) != EOF) {

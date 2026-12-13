@@ -7,3 +7,4 @@ int parse(FILE *input) {
     (void)input;   // not used yet; stops an "unused parameter" warning
     return 0;      // stub: pretends parsing succeeded
 }
+
