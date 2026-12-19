@@ -1,0 +1,4 @@
+extends: default
+configuration:
+  pageTitle: "COMPY Learning Log"
+  baseUrl: astr0cyte.github.io/project-compy
