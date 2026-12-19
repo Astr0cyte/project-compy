@@ -1,0 +1,10 @@
+@use "./variables.scss" as *;
+
+.markdown-rendered li > p {
+  display: inline !important;
+  margin: 0 !important;
+}
+
+.markdown-rendered li > .list-bullet {
+  display: none !important;
+}
