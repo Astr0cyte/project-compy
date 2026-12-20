@@ -1,5 +1,18 @@
-// IN: tokens
-// OUT: abstract syntax tree
+/* 
+IN: tokens
+OUT: abstract syntax tree
+
+CST: how to *read/consume* the tokens.
+Notation for CST - BNF/EBNF: 
+
+<program> ::= <function>
+<function> ::= "int" <identifier> "(" "void" ")" "{" <statement> "}"
+<statement> ::= "return" <exp> ";"
+<exp> ::= <int>
+<identifier> ::= ? An identifier token ?
+<int> ::= ? A constant token ?
+
+*/ 
 
 #include "parser.h"
 
