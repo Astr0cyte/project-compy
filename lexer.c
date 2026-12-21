@@ -144,7 +144,7 @@ int lex(FILE *input) {
                 } else if(isascii(lexemeContainer[0])) { 
                     tokenBuffer[idx].type = TOK_IDENTIFIER;
                     fprintf(stderr, "[%s, ID] \n", lexemeContainer);
-                    tokenBuffer[idx].lexeme = malloc(lexemeSize * sizeof(char));
+                    tokenBuffer[idx].lexeme = malloc(lexemeSize * sizeof(char)); // TODO: memory leak - memory never gets reallocated
                     memcpy(tokenBuffer[idx].lexeme, lexemeContainer, lexemeSize);
                     idx++;
                     lexemeSize = 0;
