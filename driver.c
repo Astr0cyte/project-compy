@@ -96,9 +96,9 @@ int main(int argc, char *argv[]) {
     }
 
     // handle lexing
-    int lexResult = lex(file);
+    Token *tokenBuffer = lex(file);
     fclose(file);
-    if (lexResult != 0) {
+    if (tokenBuffer == NULL) {
         fprintf(stderr, "Lexing failed\n");
         return 1;
     }
@@ -109,7 +109,7 @@ int main(int argc, char *argv[]) {
 
     // handle parsing
     int parseResult = parse(file);
-    if(parseResult != 0) {
+    if(parseResult == NULL) {
         fprintf(stderr, "Parsing failed\n");
         return 1;
     }
@@ -120,7 +120,7 @@ int main(int argc, char *argv[]) {
 
     // handle codegen
     int codegenResult = cgen(file);
-    if(codegenResult != 0) {
+    if(codegenResult == NULL) {
         fprintf(stderr, "Codegen failed\n");
         return 1; 
     }
@@ -128,8 +128,10 @@ int main(int argc, char *argv[]) {
     if (firstflag != NULL && strcmp(firstflag, "--codegen") == 0) {
         return 0;
     }
+    free(tokenBuffer);
     return 0;
     // pass off to code emission -> assembling -> linking -> cleanup!
+    // TODO: create a memory freeing cleanup function here - mark-sweep? Could I code a garbage collector? Is that too much?
 }
 
 

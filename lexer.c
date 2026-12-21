@@ -18,7 +18,8 @@ typedef enum {
     TOK_CLOSE_BRACE,
     TOK_SEMICOLON,
     TOK_CONSTANT,
-    TOK_IDENTIFIER
+    TOK_IDENTIFIER,
+    TOK_EOB
 }TokenType;
 
 typedef struct {
@@ -28,11 +29,18 @@ typedef struct {
 }Token;
 
 // file has been opened in main and has been passed in
-int lex(FILE *input) {
+Token *lex(FILE *input) {
    
     int ch;
     int idx = 0;
-    Token tokenBuffer[BUFFER_SIZE];
+    // Token tokenBuffer[BUFFER_SIZE]; ---token buffer doesnt persist outside of function. Needs malloc here. 
+    Token *tokenBuffer = malloc(BUFFER_SIZE * sizeof(Token));
+    if(tokenBuffer == NULL) { 
+        printf("Could not allocate memory on heap.\n"); 
+        free(tokenBuffer);
+        return NULL; 
+    }
+
     char lexemeContainer[CONTAINER_SIZE]; // this can be a char because it is used in a safe place after 'EOF' is checked.
     int lexemeSize = 0; // starts at size 1: contains '\0' to start with.
 
@@ -91,7 +99,8 @@ int lex(FILE *input) {
                     // Word boundary check - specifically checking for identifier/keyword family because that would imply an illegal expression.
                     if(isalpha(ch) || (ch == '_')) {
                         printf("Invalid expression: Digits followed by alphanumeric characters disallowed.\n");
-                        return 1;
+                        free(tokenBuffer);
+                        return NULL;
                     }
 
                 } else if(isalnum(ch)) {
@@ -108,7 +117,8 @@ int lex(FILE *input) {
 
                 } else { // Catch invalid character earlier.
                     printf("Invalid characters detected. Characters must be in ASCII format.\n");
-                    return 1;
+                    free(tokenBuffer);
+                    return NULL;
                 }
 
                 ungetc(ch, input); // to prevent consuming potential next candidate character (such as semicolon).
@@ -152,6 +162,9 @@ int lex(FILE *input) {
             }
         } // end outer if/else chain
     } // end outer while loop
-    return 0;
+    tokenBuffer[idx].type = TOK_EOB; // idx was incremented after last token was added, so it is safe to add to [idx].
+    printf(stderr, "[EOB] \n");
+
+    return tokenBuffer;
 }
 
