@@ -15,6 +15,7 @@ Notation for CST - BNF/EBNF:
 */ 
 
 #include "parser.h"
+#include "ast.h"
 
 
 
