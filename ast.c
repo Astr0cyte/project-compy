@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include "ast.h"
 
-typedef struct  { char *name; int length; } Identifier;
-typedef struct  { int number; } Int;
+typedef struct  { char *name; int length; } Identifier; // leaf node
+typedef struct  { int number; } Int; // leaf node
 typedef struct  { Int *value; } Expression;
 typedef struct  { Expression *exp; } Statement;
 typedef struct  { Identifier *name; Statement *body; } Function;
@@ -47,3 +47,4 @@ Program *createProgramNode(Function *function) {
     return prog;
 }
 
+//TODO: add a cleanup function which frees allocated memory.
