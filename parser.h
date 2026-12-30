@@ -4,6 +4,6 @@
 
 #include <stdio.h>      // needed for the FILE type
 
-int parse(FILE *input);   // declaration: "lex exists, takes a FILE *, returns int"
+int parse(Token *tokenBuffer);   // declaration: "lex exists, takes a FILE *, returns int"
 
 #endif

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "lexer.h"
+#include "lexer.h" // Holds token declaration for token buffer to be passed from lexer into driver.
 #include "parser.h"
 #include "codegen.h"
 
@@ -108,7 +108,7 @@ int main(int argc, char *argv[]) {
     }
 
     // handle parsing
-    int parseResult = parse(file);
+    int parseResult = parse(tokenBuffer); // the variable type of this will become "Node" or whatever the head of the AST is once I have finished writing the parser.
     if(parseResult == NULL) {
         fprintf(stderr, "Parsing failed\n");
         return 1;
