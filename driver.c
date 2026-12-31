@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lexer.h" // Holds token declaration for token buffer to be passed from lexer into driver.
+#include "ast.h"
 #include "parser.h"
 #include "codegen.h"
 
@@ -98,7 +99,7 @@ int main(int argc, char *argv[]) {
     // handle lexing
     Token *tokenBuffer = lex(file);
     fclose(file);
-    if (tokenBuffer == NULL) {
+    if (*tokenBuffer == NULL) { // Is the dereference required here?
         fprintf(stderr, "Lexing failed\n");
         return 1;
     }
@@ -108,18 +109,18 @@ int main(int argc, char *argv[]) {
     }
 
     // handle parsing
-    int parseResult = parse(tokenBuffer); // the variable type of this will become "Node" or whatever the head of the AST is once I have finished writing the parser.
-    if(parseResult == NULL) {
+    Program *parseResult = parse(tokenBuffer); 
+    if(*parseResult == NULL) { // Is the dereference required here?
         fprintf(stderr, "Parsing failed\n");
         return 1;
     }
     // if --parse is the flag, exit early.
-    if (firstflag != NULL && strcmp(firstflag, "--parse") == 0) {
+    if (firstflag != NULL && strcmp(firstflags "--parse") == 0) {
         return 0;
     }
 
     // handle codegen
-    int codegenResult = cgen(file);
+    int codegenResult = cgen(parseResult); // returns int right now but will return something else once codegen is built.
     if(codegenResult == NULL) {
         fprintf(stderr, "Codegen failed\n");
         return 1; 

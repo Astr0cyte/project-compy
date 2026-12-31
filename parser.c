@@ -23,104 +23,123 @@ exp = Constant(int)
 
 
 */ 
-
+#include <stdlib.h>
 #include "parser.h"
 #include "lexer.h"
 #include "ast.h"
 
 // Recursive descent parsing.
-// INVARIANT: A parent node that has at least ONE child that is a leaf node must extract and save raw payload data from the token buffer.
+// INVARIANT: A parent node that has at least ONE child that is a leaf node must extract and save raw payload 
+// data from the token buffer.
 
 // 1: 
 Program *parse_program(Token *tokenBuffer, int *cursor) {
     if(tokenBuffer[*cursor].type != TOK_INT_KEYWORD){
         printf("Parsing error: int keyword expected but not present.");
-        return;
+        return NULL;
     }
-    *cursor++;
+    *cursor += 1; // The local copy of cursor is now a pointer variable.
 
-    Program *prog = createProgramNode(parse_function(tokenBuffer, &cursor)); // recurse + constructor call in one line.
-    return prog;
+    Program *prog = createProgramNode(parse_function(tokenBuffer, cursor)); // recurse + constructor call in one line.
+    
+    if(tokenBuffer[*cursor].type != TOK_EOB) {
+        printf("Parsing error: 'EOB' expected but not present.");
+        return NULL;
+    }
+
+    return prog;                                                            
 }
 // 2: 
-Statement *parse_function(Token *tokenBuffer, int *cursor) {
+Function *parse_function(Token *tokenBuffer, int *cursor) {
     if(tokenBuffer[*cursor].type != TOK_IDENTIFIER) {
         printf("Parsing error: identifier expected but not present.");
-        return;
+        return NULL;
     }
     char *id_name = tokenBuffer[*cursor].lexeme;
-    *cursor++;
+    *cursor += 1;
 
     if(tokenBuffer[*cursor].type != TOK_OPEN_PARENTH) {
         printf("Parsing error: '(' expected but not present.");
-        return;    
+        return NULL;    
     }
-    *cursor++;
+    *cursor += 1;
 
     if(tokenBuffer[*cursor].type != TOK_VOID_KEYWORD) {
         printf("Parsing error: 'void' keyword expected but not present.");
-        return;
+        return NULL;
     }
-    *cursor++;
+    *cursor += 1;
 
     if(tokenBuffer[*cursor].type != TOK_CLOSE_PARENTH) {
         printf("Parsing error: ')' expected but not present.");
-        return;
+        return NULL;
     }
-    *cursor++;
+    *cursor += 1;
 
     if(tokenBuffer[*cursor].type != TOK_OPEN_BRACE) {
-        printf("Parsing error: '}' expected but not present.");
-        return;    
+        printf("Parsing error: '{' expected but not present.");
+        return NULL;    
     }
-    *cursor++;
+    *cursor += 1;
     
     Identifier *id = createIdentifierNode(id_name);
-    Function *func = createFunctionNode(id, parse_statement(tokenBuffer, &cursor));
+    Function *func = createFunctionNode(id, parse_statement(tokenBuffer, cursor));
+
+    // Post-recursion check.
+    if(tokenBuffer[*cursor].type != TOK_CLOSE_BRACE){
+        printf("Parsing error: '}' expected but not present.");
+        return NULL;
+    }
+    *cursor += 1;
+
     return func;
 }
 // 3:
 Statement *parse_statement(Token *tokenBuffer, int *cursor) {
     if(tokenBuffer[*cursor].type != TOK_RETURN_KEYWORD){
         printf("Parsing error: return statement expected but not present.");
-        return;
+        return NULL;
     }
-    *cursor++;
+    *cursor += 1;
 
-    Statement *stat = createStatementNode(parse_expression(tokenBuffer, &cursor));
+    Statement *stat = createStatementNode(parse_expression(tokenBuffer, cursor));
+    
+    // Post-recursion check.
+    if(tokenBuffer[*cursor].type != TOK_SEMICOLON){
+        printf("Parsing error: ';' expected but not present.");
+        return NULL;
+    }
+    *cursor += 1;
+
     return stat;
 }
 // 4: 
 Expression *parse_expression(Token *tokenBuffer, int *cursor) {
     if(tokenBuffer[*cursor].type != TOK_CONSTANT){ // constant = Int struct which holds int.
         printf("Parsing error: constant expected but not present.");
-        return;
+        return NULL;
     }
+    char *endptr;
+    long const_val;
+    // Converting to long for strtol, then back to int after.
+    const_val = strtol(tokenBuffer[*cursor].lexeme, &endptr, 10);
+
     char const_val = tokenBuffer[*cursor].lexeme;
-    *cursor++;
+    *cursor += 1;
 
-    if(tokenBuffer[*cursor].type != TOK_SEMICOLON){
-        printf("Parsing error: ';' expected but not present.");
-        return;
-    }
-    *cursor++;
+    // semicolon check moved up into parse_statement
+    // close brace check moved up into parse_function
 
-    if(tokenBuffer[*cursor].type != TOK_CLOSE_BRACE){
-        printf("Parsing error: '}' expected but not present.");
-        return;
-    }
-
-    Int *num = createIntNode(const_val);
-    Expression *exp = createExpressionNode(num);
+    Int *num = createIntNode((int)const_val); // type casted back to int because my compiler does not support 64-bit.
+    Expression *exp = createExpresssionNode(num);
     return exp;
 }
 
-int parse(Token *tokenBuffer) {
+Program *parse(Token *tokenBuffer) {
 
     int cursor = 0;
-
     Program *head = parse_program(tokenBuffer, &cursor);
 
-    return 0;      // stub: pretends parsing succeeded
+    return head; // return the address to the Program node (root) of AST.
 }
 
