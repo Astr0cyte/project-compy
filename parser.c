@@ -30,7 +30,31 @@ exp = Constant(int)
 
 // Recursive descent parsing.
 // INVARIANT: A parent node that has at least ONE child that is a leaf node must extract and save raw payload 
-// data from the token buffer.
+// data from the token buffer (for creating a node).
+
+void free_program(Program *prog) {
+    free_function(prog->function); // Remember: '->' dereferences prog and retrieves the address of function
+    free(prog);
+}
+
+void free_function(Function *func) {
+    free_statement(func->body);
+    free(func->name);
+    free(func);
+    return;
+}
+
+void free_statement(Statement *stat) {
+    free_expression(stat->exp);
+    free(stat);
+    return;
+}
+
+void free_expression(Expression *exp) {
+    free(exp->value);
+    free(exp);
+    return;
+}
 
 // 1: 
 Program *parse_program(Token *tokenBuffer, int *cursor) {
@@ -42,8 +66,10 @@ Program *parse_program(Token *tokenBuffer, int *cursor) {
 
     Program *prog = createProgramNode(parse_function(tokenBuffer, cursor)); // recurse + constructor call in one line.
     
+    // Post-recursion check.
     if(tokenBuffer[*cursor].type != TOK_EOB) {
         printf("Parsing error: 'EOB' expected but not present.");
+        free_program(prog); // call to recursive memory free-ing function.
         return NULL;
     }
 
@@ -88,6 +114,7 @@ Function *parse_function(Token *tokenBuffer, int *cursor) {
     // Post-recursion check.
     if(tokenBuffer[*cursor].type != TOK_CLOSE_BRACE){
         printf("Parsing error: '}' expected but not present.");
+        free_program(func);
         return NULL;
     }
     *cursor += 1;
@@ -107,6 +134,7 @@ Statement *parse_statement(Token *tokenBuffer, int *cursor) {
     // Post-recursion check.
     if(tokenBuffer[*cursor].type != TOK_SEMICOLON){
         printf("Parsing error: ';' expected but not present.");
+        free(stat);
         return NULL;
     }
     *cursor += 1;
@@ -119,16 +147,12 @@ Expression *parse_expression(Token *tokenBuffer, int *cursor) {
         printf("Parsing error: constant expected but not present.");
         return NULL;
     }
+    // Consume constant value
     char *endptr;
     long const_val;
     // Converting to long for strtol, then back to int after.
     const_val = strtol(tokenBuffer[*cursor].lexeme, &endptr, 10);
-
-    char const_val = tokenBuffer[*cursor].lexeme;
     *cursor += 1;
-
-    // semicolon check moved up into parse_statement
-    // close brace check moved up into parse_function
 
     Int *num = createIntNode((int)const_val); // type casted back to int because my compiler does not support 64-bit.
     Expression *exp = createExpresssionNode(num);
