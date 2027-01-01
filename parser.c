@@ -55,7 +55,6 @@ void free_expression(Expression *exp) {
     free(exp);
     return;
 }
-
 // 1: 
 Program *parse_program(Token *tokenBuffer, int *cursor) {
     if(tokenBuffer[*cursor].type != TOK_INT_KEYWORD){
@@ -114,7 +113,7 @@ Function *parse_function(Token *tokenBuffer, int *cursor) {
     // Post-recursion check.
     if(tokenBuffer[*cursor].type != TOK_CLOSE_BRACE){
         printf("Parsing error: '}' expected but not present.");
-        free_program(func);
+        free_function(func);
         return NULL;
     }
     *cursor += 1;
@@ -134,7 +133,7 @@ Statement *parse_statement(Token *tokenBuffer, int *cursor) {
     // Post-recursion check.
     if(tokenBuffer[*cursor].type != TOK_SEMICOLON){
         printf("Parsing error: ';' expected but not present.");
-        free(stat);
+        free_statement(stat);
         return NULL;
     }
     *cursor += 1;

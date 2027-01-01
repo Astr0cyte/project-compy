@@ -47,4 +47,3 @@ Program *createProgramNode(Function *function) {
     return prog;
 }
 
-//TODO: add a cleanup function which frees allocated memory.

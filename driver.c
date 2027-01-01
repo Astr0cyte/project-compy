@@ -99,7 +99,7 @@ int main(int argc, char *argv[]) {
     // handle lexing
     Token *tokenBuffer = lex(file);
     fclose(file);
-    if (*tokenBuffer == NULL) { // Is the dereference required here?
+    if (tokenBuffer == NULL) { // Is the dereference required here? NO
         fprintf(stderr, "Lexing failed\n");
         return 1;
     }
@@ -110,12 +110,12 @@ int main(int argc, char *argv[]) {
 
     // handle parsing
     Program *parseResult = parse(tokenBuffer); 
-    if(*parseResult == NULL) { // Is the dereference required here?
+    if(parseResult == NULL) { // Is the dereference required here? NO
         fprintf(stderr, "Parsing failed\n");
         return 1;
     }
     // if --parse is the flag, exit early.
-    if (firstflag != NULL && strcmp(firstflags "--parse") == 0) {
+    if (firstflag != NULL && strcmp(firstflag, "--parse") == 0) {
         return 0;
     }
 
