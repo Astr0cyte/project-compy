@@ -5,7 +5,7 @@
 #include "lexer.h" // Holds token declaration for token buffer to be passed from lexer into driver.
 #include "ast.h"
 #include "parser.h"
-#include "codegen.h"
+//#include "codegen.h"
 
 char* genFileName(const char *passedFilename, char select) {
 
@@ -48,6 +48,7 @@ char* genFileName(const char *passedFilename, char select) {
             return processedFilename;
         }
     }
+    return NULL;
 }
 
 int runPreProcessor(const char *passedInFilename, const char *passedOutFilename) {
@@ -105,20 +106,25 @@ int main(int argc, char *argv[]) {
     }
     // if --lex is the flag, exit early.
     if (firstflag != NULL && strcmp(firstflag, "--lex") == 0) {
+        free(tokenBuffer);
         return 0;
     }
-
+    
     // handle parsing
     Program *parseResult = parse(tokenBuffer); 
     if(parseResult == NULL) { // Is the dereference required here? NO
         fprintf(stderr, "Parsing failed\n");
+        free(tokenBuffer);
         return 1;
     }
     // if --parse is the flag, exit early.
     if (firstflag != NULL && strcmp(firstflag, "--parse") == 0) {
+        free_program(parseResult);
+        free(tokenBuffer);
         return 0;
     }
 
+    /*
     // handle codegen
     int codegenResult = cgen(parseResult); // returns int right now but will return something else once codegen is built.
     if(codegenResult == NULL) {
@@ -130,9 +136,11 @@ int main(int argc, char *argv[]) {
         return 0;
     }
     free(tokenBuffer);
+    */
     return 0;
     // pass off to code emission -> assembling -> linking -> cleanup!
     // TODO: create a memory freeing cleanup function here - mark-sweep? Could I code a garbage collector? Is that too much?
+    
 }
 
 

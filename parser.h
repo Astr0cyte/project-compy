@@ -1,9 +1,10 @@
 #ifndef PARSER_H
 #define PARSER_H
+#include "lexer.h"
 #include "ast.h"
 
-#include <stdio.h>      // needed for the FILE type
+Program *parse(Token *tokenBuffer);   // declaration: "lex exists, takes a FILE *, returns int"
 
-int parse(Token *tokenBuffer);   // declaration: "lex exists, takes a FILE *, returns int"
+void free_program(Program *prog);
 
 #endif

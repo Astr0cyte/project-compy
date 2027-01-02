@@ -1,13 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
-#include "ast.h"
-
-typedef struct  { char *name; int length; } Identifier; // leaf node
-typedef struct  { int number; } Int; // leaf node
-typedef struct  { Int *value; } Expression;
-typedef struct  { Expression *exp; } Statement;
-typedef struct  { Identifier *name; Statement *body; } Function;
-typedef struct  { Function *function; } Program;
+#include "ast.h" // Structs for each node type
 
 Identifier *createIdentifierNode(char *name) {
     Identifier *id = malloc(sizeof(Identifier));
@@ -34,9 +27,9 @@ Statement *createStatementNode(Expression *exp) {
     return body;
 }
 
-Function *createFunctionNode(Identifier *name, Statement *body) {
+Function *createFunctionNode(Identifier *id, Statement *body) {
     Function *function = malloc(sizeof(Function));
-    function->name = name;
+    function->id = id;
     function->body = body;
     return function;
 }

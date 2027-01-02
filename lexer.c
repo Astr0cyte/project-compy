@@ -8,26 +8,6 @@
 #define BUFFER_SIZE 1024 // Array is statically sized for now. Dynamic sizing will come later.
 #define CONTAINER_SIZE 32
 
-typedef enum {
-    TOK_INT_KEYWORD,
-    TOK_VOID_KEYWORD,
-    TOK_RETURN_KEYWORD,
-    TOK_OPEN_PARENTH,
-    TOK_CLOSE_PARENTH,
-    TOK_OPEN_BRACE,
-    TOK_CLOSE_BRACE,
-    TOK_SEMICOLON,
-    TOK_CONSTANT,
-    TOK_IDENTIFIER,
-    TOK_EOB
-}TokenType;
-
-typedef struct {
-    TokenType type;
-    char *lexeme;
-    int line;
-}Token;
-
 // file has been opened in main and has been passed in
 Token *lex(FILE *input) {
    
@@ -52,27 +32,27 @@ Token *lex(FILE *input) {
         } else {
             if(ch == '(') {
                 tokenBuffer[idx].type = TOK_OPEN_PARENTH;
-                fprintf(stderr, "[%d, OP] \n", ch); // printf debugging statements
+                printf("[%d, OP] \n", ch); // printf debugging statements
                 idx++;
 
             } else if (ch == ')') {
                 tokenBuffer[idx].type = TOK_CLOSE_PARENTH;
-                fprintf(stderr, "[%d, CP] \n", ch);
+                printf("[%d, CP] \n", ch);
                 idx++;
 
             } else if (ch == '{') {
                 tokenBuffer[idx].type = TOK_OPEN_BRACE;
-                fprintf(stderr, "[%d, OB] \n", ch);
+                printf("[%d, OB] \n", ch);
                 idx++;
 
             } else if (ch == '}') {
                 tokenBuffer[idx].type = TOK_CLOSE_BRACE;
-                fprintf(stderr, "[%d, CB] \n", ch);
+                printf("[%d, CB] \n", ch);
                 idx++;
 
             } else if (ch == ';') {
                 tokenBuffer[idx].type = TOK_SEMICOLON;
-                fprintf(stderr, "[%d, SC] \n", ch);
+                printf("[%d, SC] \n", ch);
                 idx++;
 
             } else { 
@@ -126,26 +106,26 @@ Token *lex(FILE *input) {
 
                 if(strcmp(lexemeContainer, "int") == 0) {
                     tokenBuffer[idx].type = TOK_INT_KEYWORD;
-                    fprintf(stderr, "[%s, INT] \n", lexemeContainer);
+                    printf("[%s, INT] \n", lexemeContainer);
                     idx++;
                     lexemeSize = 0;
                     // no need to reset array - adding '\0' will always happen at the end of the string I am examining which means nothing gets read past \0 and it is dead memory that gets cleaned up at function return.
 
                 } else if (strcmp(lexemeContainer, "void") == 0) {
                     tokenBuffer[idx].type = TOK_VOID_KEYWORD;
-                    fprintf(stderr, "[%s, VOI] \n", lexemeContainer);
+                    printf("[%s, VOI] \n", lexemeContainer);
                     idx++;
                     lexemeSize = 0;
 
                 } else if (strcmp(lexemeContainer, "return") == 0) {
                     tokenBuffer[idx].type = TOK_RETURN_KEYWORD;
-                    fprintf(stderr, "[%s, RET] \n", lexemeContainer);
+                    printf("[%s, RET] \n", lexemeContainer);
                     idx++;
                     lexemeSize = 0;
 
                 } else if(isdigit(lexemeContainer[0])) {
                     tokenBuffer[idx].type = TOK_CONSTANT; 
-                    fprintf(stderr, "[%s, CON] \n", lexemeContainer);
+                    printf("[%s, CON] \n", lexemeContainer);
                     tokenBuffer[idx].lexeme = malloc(lexemeSize * sizeof(char)); // reserving space for lexeme pointer.
                     memcpy(tokenBuffer[idx].lexeme, lexemeContainer, lexemeSize); // copy constant over to payload.
                     idx++;
@@ -153,7 +133,7 @@ Token *lex(FILE *input) {
 
                 } else if(isascii(lexemeContainer[0])) { 
                     tokenBuffer[idx].type = TOK_IDENTIFIER;
-                    fprintf(stderr, "[%s, ID] \n", lexemeContainer);
+                    printf("[%s, ID] \n", lexemeContainer);
                     tokenBuffer[idx].lexeme = malloc(lexemeSize * sizeof(char)); // TODO: memory leak - memory never gets reallocated
                     memcpy(tokenBuffer[idx].lexeme, lexemeContainer, lexemeSize);
                     idx++;
@@ -163,7 +143,7 @@ Token *lex(FILE *input) {
         } // end outer if/else chain
     } // end outer while loop
     tokenBuffer[idx].type = TOK_EOB; // idx was incremented after last token was added, so it is safe to add to [idx].
-    printf(stderr, "[EOB] \n");
+    printf("[EOB] \n");
 
     return tokenBuffer;
 }
